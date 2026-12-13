@@ -1,6 +1,6 @@
-# Complete Project Prompts (Start to End)
+# Key Engineering Prompts (Start to End)
 
-Chronological list of all user prompts used across **GitHub Copilot (VS Code)** and **Antigravity** to build this project from start to end (credentials and local paths redacted). For the complete unedited Antigravity conversation including AI responses and tool outputs, see [antigravity-session.jsonl](./antigravity-session.jsonl).
+Chronological verbatim excerpts of the core engineering prompts used across **GitHub Copilot (VS Code)** and **Antigravity** to design, implement, debug, and document this project (short follow-up acknowledgments omitted; credentials and local paths redacted). For the complete, unedited Antigravity conversation export, see [antigravity-session.jsonl](./antigravity-session.jsonl).
 
 ## Session 1: GitHub Copilot (VS Code) — Initial Scaffold (`17f5b81`)
 
@@ -697,103 +697,31 @@ List files created or modified.
 Report tests executed and their actual results
 ```
 
-### Antigravity Prompt 2 (2026-12-13T06:35:43Z)
-
-```text
-do it as per the requirement and implement all those very soon
-```
-
-### Antigravity Prompt 3 (2026-12-13T06:36:51Z)
+### Antigravity Prompt 2 (2026-12-13T06:36:51Z)
 
 ```text
 folow the mern tech stack and do as it is required
 ```
 
-### Antigravity Prompt 4 (2026-12-13T06:38:45Z)
-
-```text
-do it what is required and tell me
-```
-
-### Antigravity Prompt 5 (2026-12-13T06:53:14Z)
-
-```text
-make a commit first then do what is required
-```
-
-### Antigravity Prompt 6 (2026-12-13T06:56:45Z)
-
-```text
-i will conect the link but do the required stuf
-```
-
-### Antigravity Prompt 7 (2026-12-13T07:05:10Z)
-
-```text
-i did updated the url and now you do it what is required
-```
-
-### Antigravity Prompt 8 (2026-12-13T07:11:29Z)
-
-```text
-is it the actual gmail password of google or just any password
-```
-
-### Antigravity Prompt 9 (2026-12-13T07:12:03Z)
-
-```text
-[REDACTED_ADMIN_PASSWORD] update it do the required like download and then implement
-```
-
-### Antigravity Prompt 10 (2026-12-13T07:17:34Z)
-
-```text
-delete the file and folder whish is not needed
-```
-
-### Antigravity Prompt 11 (2026-12-13T07:44:22Z)
-
-```text
-why certain file and folder are there iutside the frontend and backend
-```
-
-### Antigravity Prompt 12 (2026-12-13T07:47:22Z)
-
-```text
-hwo to run first frontend and then backend or anything else also
-```
-
-### Antigravity Prompt 13 (2026-12-13T07:49:33Z)
+### Antigravity Prompt 3 (2026-12-13T07:49:33Z)
 
 ```text
 put every required file and folder inside these two files and folders
 ```
 
-### Antigravity Prompt 14 (2026-12-13T07:52:24Z)
+### Antigravity Prompt 4 (2026-12-13T07:52:24Z)
 
 ```text
 what is this error   {"level":"error","message":"Failed to start server","error":"querySrv ECONNREFUSED _mongodb._tcp.[REDACTED_CLUSTER].mongodb.net","timestamp":"2026-12-13T07:52:07.424Z"}
 ```
 
-### Antigravity Prompt 15 (2026-12-13T07:57:04Z)
-
-```text
-fix it and run
-```
-
-### Antigravity Prompt 16 (2026-12-13T08:00:46Z)
-
-```text
-all are set and correct
-```
-
-### Antigravity Prompt 17 (2026-12-13T10:20:03Z)
+### Antigravity Prompt 5 (2026-12-13T10:20:03Z)
 
 ```text
 fix this        ----      {"level":"error","message":"Failed to start server","error":"fetch failed","timestamp":"2026-12-13T10:19:50.262Z"}
 ```
 
-### Antigravity Prompt 18 (2026-12-13T10:31:47Z)
+### Antigravity Prompt 6 (2026-12-13T10:31:47Z)
 
 ```text
 add prompts to a file and also take screenshots of each page and put it in the read me
