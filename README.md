@@ -172,19 +172,34 @@ See [test-reports/TEST_REPORT.md](./test-reports/TEST_REPORT.md), [backend-resul
 
 ## Screenshots
 
-Genuine screenshots captured from the live application running in headless Chromium:
+Genuine screenshots captured from the live running application in headless Chromium:
 
-| Landing & Hero | Event Discovery & Filters |
-| --- | --- |
-| ![Landing Page](./screenshots/01-landing-page.png) | ![Event Discovery](./screenshots/02-event-discovery.png) |
+### 1. Landing Page & Hero
+![Landing Page](./screenshots/01-landing-page.png)
 
-| Registration | Event Details & Booking |
-| --- | --- |
-| ![Registration Page](./screenshots/03-registration-page.png) | ![Event Details](./screenshots/04-event-details-booking.png) |
+### 2. Event Discovery & Multi-Filter Search
+![Event Discovery](./screenshots/02-event-discovery.png)
 
-| My Bookings | Login | Admin Dashboard |
-| --- | --- | --- |
-| ![My Bookings](./screenshots/05-my-bookings.png) | ![Login Page](./screenshots/06-login-page.png) | ![Admin Dashboard](./screenshots/07-admin-dashboard.png) |
+### 3. User Registration
+![Registration Page](./screenshots/03-registration-page.png)
+
+### 4. User & Admin Login
+![Login Page](./screenshots/06-login-page.png)
+
+### 5. Event Details & Ticket Booking
+![Event Details and Booking](./screenshots/04-event-details-booking.png)
+
+### 6. My Bookings & Cancellation
+![My Bookings](./screenshots/05-my-bookings.png)
+
+### 7. Admin Dashboard
+![Admin Dashboard](./screenshots/07-admin-dashboard.png)
+
+### 8. Admin Create Event Modal
+![Admin Create Event Modal](./screenshots/08-admin-add-event.png)
+
+### 9. Mobile Responsive Layout (390px)
+![Mobile Responsive View](./screenshots/09-mobile-discovery.png)
 
 ## Known Limitations
 

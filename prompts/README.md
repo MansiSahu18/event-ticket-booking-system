@@ -1,12 +1,11 @@
 # AI Prompt History (`prompts/`)
 
-This folder is reserved for the **complete, original, unedited AI conversation exports** for every AI session used during this assessment.
+This folder stores the original AI conversation exports used during this assessment.
 
-## Required Exports to Place Here Before Submission
+## Included Exports
 
-1. **GitHub Copilot (VS Code) session** used for the initial repository scaffold (`17f5b81`).
-   - Export the original chat session from VS Code Chat (`Export Chat...` -> JSON/Markdown) into `prompts/` (e.g. `prompts/copilot-initial-scaffold.json`).
-2. **Antigravity session** used to refactor the architecture, implement TDD backend & frontend features, run E2E Chromium verification, and generate documentation.
-   - Because this session is still active while this README is being written, export the complete unedited conversation log after this session concludes and save it in `prompts/` (for example, copying the session transcript from `<appDataDir>/brain/<conversation-id>/.system_generated/logs/transcript_full.jsonl` with any local machine username paths redacted if desired).
+- **[antigravity-session.jsonl](./antigravity-session.jsonl):** Complete, unedited JSONL conversation export from the Antigravity session (credentials, database URI/password, personal email, and local home directory paths redacted).
 
-Do not summarize or rewrite the conversation contents. Keep the original exported format.
+## Additional Session Export
+
+- If you also want to include the earlier **GitHub Copilot (VS Code)** chat session used for the initial repository scaffold (`17f5b81`), export that chat from VS Code (`Export Chat...`) and place the original exported file here before final submission.
