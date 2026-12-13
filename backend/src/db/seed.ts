@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url'
 import bcrypt from 'bcryptjs'
 import { loadConfig } from '../config/env.js'
 import { DatabaseStore } from './database.js'
+import { connectMongo } from './mongo.js'
+import { seedMongoDatabase } from './seedMongo.js'
 
 export interface SeedOptions {
   adminEmail?: string
@@ -142,14 +144,27 @@ const isDirectRun =
 
 if (isDirectRun) {
   const config = loadConfig()
-  DatabaseStore.open(config.databasePath)
-    .then(async (db) => {
-      await seedDatabase(db)
-      console.log(`Database seeded at ${config.databasePath}`)
-      db.close()
-    })
-    .catch((error) => {
-      console.error('Seed failed:', error)
-      process.exit(1)
-    })
+  if (config.mongoUri && !config.mongoUri.includes('<username>')) {
+    connectMongo(config.mongoUri)
+      .then(async (models) => {
+        await seedMongoDatabase(models)
+        console.log('MongoDB database seeded successfully')
+        await models.disconnect()
+      })
+      .catch((error) => {
+        console.error('MongoDB seed failed:', error)
+        process.exit(1)
+      })
+  } else {
+    DatabaseStore.open(config.databasePath)
+      .then(async (db) => {
+        await seedDatabase(db)
+        console.log(`Database seeded at ${config.databasePath}`)
+        db.close()
+      })
+      .catch((error) => {
+        console.error('Seed failed:', error)
+        process.exit(1)
+      })
+  }
 }

@@ -23,7 +23,7 @@ cd ../frontend && node ../node_modules/vitest/vitest.mjs run --reporter=verbose 
 
 | Suite | Framework | Test Files | Tests Passed | Tests Failed | Report File |
 | --- | --- | --- | --- | --- | --- |
-| Backend API & Domain | Vitest + Supertest | 4 | 24 | 0 | [backend-results.json](./backend-results.json) |
+| Backend API & Domain | Vitest + Supertest | 5 | 28 | 0 | [backend-results.json](./backend-results.json) |
 | Frontend Unit & View | Vitest + React SSR | 1 | 7 | 0 | [frontend-results.json](./frontend-results.json) |
 | Full-Stack Browser E2E | Headless Chromium (CDP) | 1 flow | Passed | 0 | Verified against live server + `screenshots/` |
 
@@ -34,6 +34,7 @@ cd ../frontend && node ../node_modules/vitest/vitest.mjs run --reporter=verbose 
 - **Authentication (`auth.test.ts`, 6 tests):** Registration with `USER` default role, rejection of `ADMIN` self-registration, duplicate email rejection (`409`), invalid email/name rejection (`400`), weak password rejection (`400`), login verification, wrong credentials (`401`), and `/api/auth/me` missing/invalid/valid JWT handling.
 - **Events & Admin (`events.test.ts`, 8 tests):** Admin-only creation (`401`/`403` enforcement), duplicate `eventCode` (`409`), invalid payload validation (`400`), upcoming-only listing with pagination, multi-filter search (`name`, `venue`, `category`, date range, price range, combined filters), update with `eventCode` uniqueness and seat-booking consistency, safe deletion blocking when bookings exist (`409`), `add-seats` capacity expansion, and admin overview metrics.
 - **Bookings & Cancellation (`booking.test.ts`, 8 tests):** Single & multi-ticket booking, seat deduction, zero/negative/decimal/over-capacity rejection with zero seat side effects, past-event booking rejection, booking price snapshot preservation when event price changes later, concurrent booking race protection via `Promise.all`, user-scoped `GET /api/bookings/me`, owner-only cancellation (`403` for other users), post-start cancellation block, double-cancellation prevention, concurrent cancellation safety, and exact seat restoration.
+- **MongoDB / Mongoose Repositories (`mongo-repositories.test.ts`, 4 tests):** Email normalization, combined search query building, atomic `$inc` `addSeats`, transactional booking with oversell protection (`ConflictError` on null conditional update), and cancellation ownership/deadline/single-cancellation rules verified with mocked Mongoose models and sessions.
 
 ### Frontend (`frontend/src/tests/frontend.test.tsx`, 7 tests)
 - Registration, login, event creation, and ticket quantity validation rules.

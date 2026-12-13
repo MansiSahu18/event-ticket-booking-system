@@ -1,4 +1,4 @@
-import type { EventRepository, PaginatedEvents } from '../repositories/event.repository.js'
+import type { IEventRepository, PaginatedEvents } from '../repositories/interfaces.js'
 import type { EventEntity } from '../types/index.js'
 import { ConflictError, NotFoundError, ValidationError } from '../utils/errors.js'
 import type {
@@ -8,9 +8,9 @@ import type {
 } from '../validators/event.validator.js'
 
 export class EventService {
-  constructor(private readonly eventRepo: EventRepository) {}
+  constructor(private readonly eventRepo: IEventRepository) {}
 
-  listUpcoming(filters: SearchEventsInput): PaginatedEvents {
+  async listUpcoming(filters: SearchEventsInput): Promise<PaginatedEvents> {
     if (
       filters.minPrice !== undefined &&
       filters.maxPrice !== undefined &&
@@ -21,30 +21,30 @@ export class EventService {
     return this.eventRepo.findUpcoming(filters, new Date().toISOString())
   }
 
-  getEventById(id: string): EventEntity {
-    const event = this.eventRepo.findById(id)
+  async getEventById(id: string): Promise<EventEntity> {
+    const event = await this.eventRepo.findById(id)
     if (!event) {
       throw new NotFoundError('Event not found.')
     }
     return event
   }
 
-  createEvent(input: CreateEventInput): EventEntity {
-    const existing = this.eventRepo.findByCode(input.eventCode)
+  async createEvent(input: CreateEventInput): Promise<EventEntity> {
+    const existing = await this.eventRepo.findByCode(input.eventCode)
     if (existing) {
       throw new ConflictError(`An event with event code "${input.eventCode}" already exists.`)
     }
     return this.eventRepo.create(input)
   }
 
-  updateEvent(id: string, input: UpdateEventInput): EventEntity {
-    const existing = this.eventRepo.findById(id)
+  async updateEvent(id: string, input: UpdateEventInput): Promise<EventEntity> {
+    const existing = await this.eventRepo.findById(id)
     if (!existing) {
       throw new NotFoundError('Event not found.')
     }
 
     if (input.eventCode && input.eventCode.trim().toLowerCase() !== existing.eventCode.toLowerCase()) {
-      const conflict = this.eventRepo.findByCode(input.eventCode)
+      const conflict = await this.eventRepo.findByCode(input.eventCode)
       if (conflict && conflict.id !== id) {
         throw new ConflictError(`An event with event code "${input.eventCode}" already exists.`)
       }
@@ -73,24 +73,24 @@ export class EventService {
     })
   }
 
-  deleteEvent(id: string): void {
-    const existing = this.eventRepo.findById(id)
+  async deleteEvent(id: string): Promise<void> {
+    const existing = await this.eventRepo.findById(id)
     if (!existing) {
       throw new NotFoundError('Event not found.')
     }
 
-    const bookingCount = this.eventRepo.countBookingsForEvent(id)
+    const bookingCount = await this.eventRepo.countBookingsForEvent(id)
     if (bookingCount > 0) {
       throw new ConflictError(
         'Cannot delete an event that has existing bookings. Cancel or archive it instead.',
       )
     }
 
-    this.eventRepo.delete(id)
+    await this.eventRepo.delete(id)
   }
 
-  addSeats(id: string, seats: number): EventEntity {
-    const existing = this.eventRepo.findById(id)
+  async addSeats(id: string, seats: number): Promise<EventEntity> {
+    const existing = await this.eventRepo.findById(id)
     if (!existing) {
       throw new NotFoundError('Event not found.')
     }
@@ -100,11 +100,12 @@ export class EventService {
     return this.eventRepo.addSeats(id, seats)
   }
 
-  getAdminOverview() {
+  async getAdminOverview() {
     const nowIso = new Date().toISOString()
-    return {
-      stats: this.eventRepo.getOverviewStats(nowIso),
-      events: this.eventRepo.findAllForAdmin(),
-    }
+    const [stats, events] = await Promise.all([
+      this.eventRepo.getOverviewStats(nowIso),
+      this.eventRepo.findAllForAdmin(),
+    ])
+    return { stats, events }
   }
 }

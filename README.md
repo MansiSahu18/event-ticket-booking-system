@@ -21,7 +21,7 @@ Live event ticketing systems must guarantee strong consistency under concurrent 
 | --- | --- |
 | Frontend | React 19, TypeScript, Vite 8, Tailwind CSS v4, History API Router, Custom Fetch API Client |
 | Backend | Node.js 20, TypeScript, Express 5, Zod 4, `jsonwebtoken`, `bcryptjs` |
-| Database | SQLite via `sql.js` (relational schema, foreign keys, `CHECK` constraints, SQL migrations, transactions) |
+| Database | MongoDB via Mongoose (primary MERN runtime when `MONGODB_URI` is configured) with SQLite (`sql.js`) fallback for offline/in-memory testing |
 | Testing | Vitest 4, Supertest 7, React SSR (`react-dom/server`), Headless Chromium (CDP E2E) |
 
 > **Environment Note:** See [Known Limitations](#known-limitations) regarding PostgreSQL/Prisma and additional npm packages in this offline environment.
@@ -126,7 +126,9 @@ Defined in [001_initial_schema.sql](./backend/src/db/migrations/001_initial_sche
 Requirements: Node.js 20+ and npm 10+.
 
 1. **Configure environment variables:**
-   Copy `.env.example` to `.env` (and optionally `backend/.env.example` to `backend/.env`) and set a strong `JWT_SECRET` and `ADMIN_PASSWORD`.
+   Copy `.env.example` to `.env` (and optionally `backend/.env.example` to `backend/.env`) and set:
+   - `MONGODB_URI` to your MongoDB Atlas or local MongoDB connection string (when set, the backend automatically connects via Mongoose, seeds sample data if empty, and runs atomic MongoDB repositories/transactions).
+   - `JWT_SECRET` and `ADMIN_PASSWORD`.
 
 2. **Install dependencies (if setting up fresh with internet access):**
    ```sh
@@ -166,7 +168,7 @@ npm run test:backend
 npm run test:frontend
 ```
 
-See [test-reports/TEST_REPORT.md](./test-reports/TEST_REPORT.md), [backend-results.json](./test-reports/backend-results.json), and [frontend-results.json](./test-reports/frontend-results.json) for full test execution output (24 backend tests passing, 7 frontend tests passing, plus headless Chromium E2E verification).
+See [test-reports/TEST_REPORT.md](./test-reports/TEST_REPORT.md), [backend-results.json](./test-reports/backend-results.json), and [frontend-results.json](./test-reports/frontend-results.json) for full test execution output (28 backend tests passing, 7 frontend tests passing, plus headless Chromium E2E verification).
 
 ## Screenshots
 
@@ -186,8 +188,8 @@ Genuine screenshots captured from the live application running in headless Chrom
 
 ## Known Limitations
 
-- **Database Engine (`sql.js` vs PostgreSQL + Prisma):** In this offline Windows development environment, no PostgreSQL server or Docker daemon was running and `prisma` / `@prisma/client` / `pg` could not be installed from the npm registry. The application uses `sql.js` (SQLite) with full relational foreign keys, `UNIQUE` and `CHECK` constraints, SQL migrations, and `BEGIN IMMEDIATE` transactions. Migrating the repository layer to PostgreSQL/Prisma is straightforward because all SQL access is encapsulated inside `backend/src/repositories/`.
-- **Frontend Packages:** Because `react-router-dom`, `axios`, `react-hook-form`, `lucide-react`, `@testing-library/react`, `jsdom`, and `@vitest/coverage-v8` were not present in the offline `node_modules` cache, equivalent clean TypeScript implementations were built using React 19, History API routing, `fetch`, inline SVG icons, and `react-dom/server` Vitest tests. Line-level coverage percentages are not generated without `@vitest/coverage-v8`.
+- **Offline Sandbox Dependencies:** In this offline development environment, npm registry access was unavailable, so `mongoose` (declared in `backend/package.json`), `react-router-dom`, `axios`, `react-hook-form`, `lucide-react`, `@testing-library/react`, `jsdom`, and `@vitest/coverage-v8` are not yet installed in `node_modules`. Run `npm install` with internet access and configure `MONGODB_URI` in `.env` to run live against MongoDB.
+- **Database Verification Scope:** Backend integration tests (24 tests) execute against the in-memory/file `sql.js` relational store, while MongoDB repositories (`MongoUserRepository`, `MongoEventRepository`, `MongoBookingRepository`) are verified with mocked Mongoose models/sessions (4 unit tests). Live MongoDB Atlas / `mongod` integration testing should be run once `npm install` and `MONGODB_URI` are configured. Line-level coverage percentages require `@vitest/coverage-v8`.
 
 ## My AI Usage
 

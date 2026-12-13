@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type { DatabaseStore } from '../db/database.js'
 import type { User, UserRole } from '../types/index.js'
+import type { IUserRepository } from './interfaces.js'
 
 interface UserRow extends Record<string, unknown> {
   id: string
@@ -12,7 +13,7 @@ interface UserRow extends Record<string, unknown> {
   updated_at: string
 }
 
-export class UserRepository {
+export class UserRepository implements IUserRepository {
   constructor(private readonly db: DatabaseStore) {}
 
   findByEmail(email: string): User | undefined {

@@ -3,6 +3,7 @@ import type { SqlValue } from 'sql.js'
 import type { DatabaseStore } from '../db/database.js'
 import type { EventEntity } from '../types/index.js'
 import type { SearchEventsInput } from '../validators/event.validator.js'
+import type { IEventRepository, PaginatedEvents } from './interfaces.js'
 
 interface EventRow extends Record<string, unknown> {
   id: string
@@ -19,17 +20,9 @@ interface EventRow extends Record<string, unknown> {
   updated_at: string
 }
 
-export interface PaginatedEvents {
-  events: EventEntity[]
-  pagination: {
-    page: number
-    limit: number
-    total: number
-    totalPages: number
-  }
-}
+export type { PaginatedEvents }
 
-export class EventRepository {
+export class EventRepository implements IEventRepository {
   constructor(private readonly db: DatabaseStore) {}
 
   findById(id: string): EventEntity | undefined {

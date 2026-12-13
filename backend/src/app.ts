@@ -8,6 +8,7 @@ import { authenticate, requireAdmin } from './middleware/auth.middleware.js'
 import { errorHandler } from './middleware/error.middleware.js'
 import { BookingRepository } from './repositories/booking.repository.js'
 import { EventRepository } from './repositories/event.repository.js'
+import type { IBookingRepository, IEventRepository, IUserRepository } from './repositories/interfaces.js'
 import { UserRepository } from './repositories/user.repository.js'
 import { createAuthRouter } from './routes/auth.routes.js'
 import { createBookingRouter } from './routes/booking.routes.js'
@@ -22,7 +23,16 @@ export interface CreateAppOptions {
   corsOrigin?: string
 }
 
-export function createApp(db: DatabaseStore, options: CreateAppOptions): Express {
+export interface AppRepositories {
+  userRepo: IUserRepository
+  eventRepo: IEventRepository
+  bookingRepo: IBookingRepository
+}
+
+export function createAppWithRepositories(
+  repos: AppRepositories,
+  options: CreateAppOptions,
+): Express {
   const app = express()
   app.use(cors({ origin: options.corsOrigin ?? '*' }))
   app.use(express.json())
@@ -31,13 +41,9 @@ export function createApp(db: DatabaseStore, options: CreateAppOptions): Express
     res.json({ status: 'ok' })
   })
 
-  const userRepo = new UserRepository(db)
-  const eventRepo = new EventRepository(db)
-  const bookingRepo = new BookingRepository(db)
-
-  const authService = new AuthService(userRepo, options.jwtSecret, options.jwtExpiresIn ?? '2h')
-  const eventService = new EventService(eventRepo)
-  const bookingService = new BookingService(bookingRepo)
+  const authService = new AuthService(repos.userRepo, options.jwtSecret, options.jwtExpiresIn ?? '2h')
+  const eventService = new EventService(repos.eventRepo)
+  const bookingService = new BookingService(repos.bookingRepo)
 
   const authController = new AuthController(authService)
   const eventController = new EventController(eventService)
@@ -51,4 +57,15 @@ export function createApp(db: DatabaseStore, options: CreateAppOptions): Express
 
   app.use(errorHandler)
   return app
+}
+
+export function createApp(db: DatabaseStore, options: CreateAppOptions): Express {
+  return createAppWithRepositories(
+    {
+      userRepo: new UserRepository(db),
+      eventRepo: new EventRepository(db),
+      bookingRepo: new BookingRepository(db),
+    },
+    options,
+  )
 }

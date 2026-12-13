@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
-import type { UserRepository } from '../repositories/user.repository.js'
+import type { IUserRepository } from '../repositories/interfaces.js'
 import type { PublicUser, User } from '../types/index.js'
 import { ConflictError, NotFoundError, UnauthorizedError } from '../utils/errors.js'
 import type { LoginInput, RegisterInput } from '../validators/auth.validator.js'
@@ -12,20 +12,20 @@ export interface AuthResult {
 
 export class AuthService {
   constructor(
-    private readonly userRepo: UserRepository,
+    private readonly userRepo: IUserRepository,
     private readonly jwtSecret: string,
     private readonly jwtExpiresIn: string,
   ) {}
 
   async register(input: RegisterInput): Promise<AuthResult> {
     const email = input.email.toLowerCase().trim()
-    const existing = this.userRepo.findByEmail(email)
+    const existing = await this.userRepo.findByEmail(email)
     if (existing) {
       throw new ConflictError('An account with this email already exists.')
     }
 
     const passwordHash = await bcrypt.hash(input.password, 10)
-    const user = this.userRepo.create({
+    const user = await this.userRepo.create({
       name: input.name,
       email,
       passwordHash,
@@ -40,7 +40,7 @@ export class AuthService {
 
   async login(input: LoginInput): Promise<AuthResult> {
     const email = input.email.toLowerCase().trim()
-    const user = this.userRepo.findByEmail(email)
+    const user = await this.userRepo.findByEmail(email)
     if (!user) {
       throw new UnauthorizedError('Email or password is incorrect.')
     }
@@ -56,8 +56,8 @@ export class AuthService {
     }
   }
 
-  getProfile(userId: string): PublicUser {
-    const user = this.userRepo.findById(userId)
+  async getProfile(userId: string): Promise<PublicUser> {
+    const user = await this.userRepo.findById(userId)
     if (!user) {
       throw new NotFoundError('User not found.')
     }

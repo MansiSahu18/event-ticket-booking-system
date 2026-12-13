@@ -10,6 +10,7 @@ export interface AppConfig {
   port: number
   jwtSecret: string
   jwtExpiresIn: string
+  mongoUri: string
   databasePath: string
   corsOrigin: string
 }
@@ -20,6 +21,7 @@ export function loadConfig(): AppConfig {
     port: Number(process.env.PORT ?? 3001),
     jwtSecret: jwtSecret && jwtSecret.length >= 16 ? jwtSecret : 'development-only-secret-change-me',
     jwtExpiresIn: process.env.JWT_EXPIRES_IN?.trim() || '2h',
+    mongoUri: process.env.MONGODB_URI?.trim() || '',
     databasePath: process.env.DATABASE_PATH?.trim() || './data/events.sqlite',
     corsOrigin: process.env.CORS_ORIGIN?.trim() || 'http://localhost:5173',
   }

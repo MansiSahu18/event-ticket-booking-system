@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import type { DatabaseStore } from '../db/database.js'
 import type { BookingEntity, BookingStatus, BookingWithEvent } from '../types/index.js'
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '../utils/errors.js'
+import type { IBookingRepository } from './interfaces.js'
 
 interface BookingEventJoinRow extends Record<string, unknown> {
   id: string
@@ -40,7 +41,7 @@ interface BookingCancelTxRow extends Record<string, unknown> {
   event_date_time: string
 }
 
-export class BookingRepository {
+export class BookingRepository implements IBookingRepository {
   constructor(private readonly db: DatabaseStore) {}
 
   findByUserId(userId: string): BookingWithEvent[] {

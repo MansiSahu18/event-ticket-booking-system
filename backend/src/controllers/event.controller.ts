@@ -10,48 +10,48 @@ import {
 export class EventController {
   constructor(private readonly eventService: EventService) {}
 
-  list = (req: Request, res: Response): void => {
+  list = async (req: Request, res: Response): Promise<void> => {
     const filters = searchEventsSchema.parse(req.query)
-    const result = this.eventService.listUpcoming(filters)
+    const result = await this.eventService.listUpcoming(filters)
     res.status(200).json(result)
   }
 
-  search = (req: Request, res: Response): void => {
+  search = async (req: Request, res: Response): Promise<void> => {
     const filters = searchEventsSchema.parse(req.query)
-    const result = this.eventService.listUpcoming(filters)
+    const result = await this.eventService.listUpcoming(filters)
     res.status(200).json(result)
   }
 
-  getById = (req: Request, res: Response): void => {
-    const event = this.eventService.getEventById(String(req.params.id))
+  getById = async (req: Request, res: Response): Promise<void> => {
+    const event = await this.eventService.getEventById(String(req.params.id))
     res.status(200).json({ event })
   }
 
-  create = (req: Request, res: Response): void => {
+  create = async (req: Request, res: Response): Promise<void> => {
     const input = createEventSchema.parse(req.body)
-    const event = this.eventService.createEvent(input)
+    const event = await this.eventService.createEvent(input)
     res.status(201).json({ event })
   }
 
-  update = (req: Request, res: Response): void => {
+  update = async (req: Request, res: Response): Promise<void> => {
     const input = updateEventSchema.parse(req.body)
-    const event = this.eventService.updateEvent(String(req.params.id), input)
+    const event = await this.eventService.updateEvent(String(req.params.id), input)
     res.status(200).json({ event })
   }
 
-  remove = (req: Request, res: Response): void => {
-    this.eventService.deleteEvent(String(req.params.id))
+  remove = async (req: Request, res: Response): Promise<void> => {
+    await this.eventService.deleteEvent(String(req.params.id))
     res.status(200).json({ message: 'Event deleted successfully.' })
   }
 
-  addSeats = (req: Request, res: Response): void => {
+  addSeats = async (req: Request, res: Response): Promise<void> => {
     const { seats } = addSeatsSchema.parse(req.body)
-    const event = this.eventService.addSeats(String(req.params.id), seats)
+    const event = await this.eventService.addSeats(String(req.params.id), seats)
     res.status(200).json({ event })
   }
 
-  adminOverview = (_req: Request, res: Response): void => {
-    const overview = this.eventService.getAdminOverview()
+  adminOverview = async (_req: Request, res: Response): Promise<void> => {
+    const overview = await this.eventService.getAdminOverview()
     res.status(200).json(overview)
   }
 }

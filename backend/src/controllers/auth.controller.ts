@@ -18,8 +18,8 @@ export class AuthController {
     res.status(200).json(result)
   }
 
-  me = (req: AuthenticatedRequest, res: Response): void => {
-    const user = this.authService.getProfile(req.authUser!.id)
+  me = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
+    const user = await this.authService.getProfile(req.authUser!.id)
     res.status(200).json({ user })
   }
 }
