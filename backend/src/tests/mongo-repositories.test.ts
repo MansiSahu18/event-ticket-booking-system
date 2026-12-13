@@ -244,8 +244,11 @@ describe('MongoDB / Mongoose Repositories (TDD)', () => {
     ).rejects.toThrow(ValidationError)
   })
 
-  it('resolveSrvUriViaDoh expands mongodb+srv URIs into direct mongodb:// shard URIs', async () => {
+  it('resolveSrvUriViaDoh expands mongodb+srv URIs and falls back across DoH endpoints', async () => {
     const mockFetch = vi.fn(async (url: string) => {
+      if (url.startsWith('https://1.1.1.1')) {
+        throw new TypeError('fetch failed')
+      }
       if (url.includes('type=SRV')) {
         return {
           ok: true,

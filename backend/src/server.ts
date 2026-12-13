@@ -52,6 +52,9 @@ async function start() {
 }
 
 start().catch((error) => {
-  logger.error('Failed to start server', { error: error instanceof Error ? error.message : String(error) })
+  logger.error('Failed to start server', {
+    error: error instanceof Error ? error.message : String(error),
+    cause: error instanceof Error && error.cause ? String(error.cause) : undefined,
+  })
   process.exit(1)
 })
