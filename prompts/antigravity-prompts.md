@@ -798,21 +798,3 @@ fix this        ----      {"level":"error","message":"Failed to start server","e
 ```text
 add prompts to a file and also take screenshots of each page and put it in the read me
 ```
-
-### Antigravity Prompt 19 (2026-12-13T10:34:34Z)
-
-```text
-all the prompts to mak ethis project from starting to end
-```
-
-### Antigravity Prompt 20 (2026-12-13T10:40:35Z)
-
-```text
-The project-related prompts you sent in this conversation were:
-
-“list out all the requirements for building this project” — with the Event Ticket Booking System assessment PDF attached.
-“make folder structure and start building this project”
-“commit this and after that push it in github”
-
-these are the prompts i have used to build this project initiallly using github copilot, add these in the beginning of the prompt file along with the all the prompts of antigravity
-```
