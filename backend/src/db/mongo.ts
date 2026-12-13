@@ -1,3 +1,4 @@
+import dns from 'node:dns'
 import type { MongoModels } from './mongo.types.js'
 
 export async function connectMongo(uri: string): Promise<MongoModels> {
@@ -12,7 +13,17 @@ export async function connectMongo(uri: string): Promise<MongoModels> {
     model: <T>(name: string, schema: unknown) => T
   }
 
-  await mongoose.connect(uri)
+  try {
+    await mongoose.connect(uri)
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+    if (/querySrv/i.test(message) && uri.startsWith('mongodb+srv://')) {
+      dns.setServers(['8.8.8.8', '1.1.1.1'])
+      await mongoose.connect(uri)
+    } else {
+      throw error
+    }
+  }
 
   const SchemaCtor = mongoose.Schema as unknown as {
     new (def: Record<string, unknown>, opts?: Record<string, unknown>): {
