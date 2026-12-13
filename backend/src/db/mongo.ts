@@ -1,6 +1,67 @@
 import dns from 'node:dns'
 import type { MongoModels } from './mongo.types.js'
 
+interface DohResponse {
+  Answer?: Array<{ data?: string }>
+}
+
+export async function resolveSrvUriViaDoh(
+  srvUri: string,
+  fetcher: typeof fetch = globalThis.fetch.bind(globalThis),
+): Promise<string> {
+  const parsed = new URL(srvUri)
+  const host = parsed.hostname
+
+  const [srvRes, txtRes] = await Promise.all([
+    fetcher(`https://dns.google/resolve?name=${encodeURIComponent(`_mongodb._tcp.${host}`)}&type=SRV`),
+    fetcher(`https://dns.google/resolve?name=${encodeURIComponent(host)}&type=TXT`),
+  ])
+
+  if (!srvRes.ok) {
+    throw new Error(`DNS-over-HTTPS SRV lookup failed with status ${srvRes.status}`)
+  }
+
+  const srvJson = (await srvRes.json()) as DohResponse
+  const hosts = (srvJson.Answer ?? [])
+    .map((entry) => {
+      const parts = (entry.data ?? '').trim().split(/\s+/)
+      if (parts.length < 4) return null
+      const port = parts[2]
+      const target = parts[3].replace(/\.$/, '')
+      return `${target}:${port}`
+    })
+    .filter((v): v is string => Boolean(v))
+
+  if (hosts.length === 0) {
+    throw new Error(`No MongoDB SRV records returned for ${host}`)
+  }
+
+  const params = new URLSearchParams()
+  if (txtRes.ok) {
+    const txtJson = (await txtRes.json()) as DohResponse
+    for (const entry of txtJson.Answer ?? []) {
+      const cleaned = (entry.data ?? '').replace(/^"|"$/g, '').replace(/"\s*"/g, '')
+      const txtParams = new URLSearchParams(cleaned)
+      txtParams.forEach((value, key) => {
+        if (!params.has(key)) params.set(key, value)
+      })
+    }
+  }
+
+  parsed.searchParams.forEach((value, key) => {
+    params.set(key, value)
+  })
+  if (!params.has('tls') && !params.has('ssl')) {
+    params.set('tls', 'true')
+  }
+
+  const auth = parsed.username
+    ? `${encodeURIComponent(decodeURIComponent(parsed.username))}:${encodeURIComponent(decodeURIComponent(parsed.password))}@`
+    : ''
+  const dbPath = parsed.pathname && parsed.pathname !== '/' ? parsed.pathname : '/encore_events'
+  return `mongodb://${auth}${hosts.join(',')}${dbPath}?${params.toString()}`
+}
+
 export async function connectMongo(uri: string): Promise<MongoModels> {
   const pkgName = 'mongoose'
   const mongooseModule = (await import(pkgName)) as { default?: Record<string, unknown> } & Record<string, unknown>
@@ -18,8 +79,18 @@ export async function connectMongo(uri: string): Promise<MongoModels> {
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     if (/querySrv/i.test(message) && uri.startsWith('mongodb+srv://')) {
-      dns.setServers(['8.8.8.8', '1.1.1.1'])
-      await mongoose.connect(uri)
+      try {
+        dns.setServers(['8.8.8.8', '1.1.1.1'])
+        await mongoose.connect(uri)
+      } catch (retryError) {
+        const retryMessage = retryError instanceof Error ? retryError.message : String(retryError)
+        if (/querySrv/i.test(retryMessage)) {
+          const directUri = await resolveSrvUriViaDoh(uri)
+          await mongoose.connect(directUri)
+        } else {
+          throw retryError
+        }
+      }
     } else {
       throw error
     }

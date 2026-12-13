@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { resolveSrvUriViaDoh } from '../db/mongo.js'
 import { MongoUserRepository } from '../repositories/mongo.user.repository.js'
 import { MongoEventRepository } from '../repositories/mongo.event.repository.js'
 import { MongoBookingRepository } from '../repositories/mongo.booking.repository.js'
@@ -241,5 +242,38 @@ describe('MongoDB / Mongoose Repositories (TDD)', () => {
         nowIso: '2026-12-13T10:00:00.000Z',
       }),
     ).rejects.toThrow(ValidationError)
+  })
+
+  it('resolveSrvUriViaDoh expands mongodb+srv URIs into direct mongodb:// shard URIs', async () => {
+    const mockFetch = vi.fn(async (url: string) => {
+      if (url.includes('type=SRV')) {
+        return {
+          ok: true,
+          json: async () => ({
+            Answer: [
+              { data: '0 0 27017 shard-00-00.example.mongodb.net.' },
+              { data: '0 0 27017 shard-00-01.example.mongodb.net.' },
+            ],
+          }),
+        }
+      }
+      return {
+        ok: true,
+        json: async () => ({
+          Answer: [{ data: '"authSource=admin&replicaSet=atlas-xyz"' }],
+        }),
+      }
+    })
+
+    const resolved = await resolveSrvUriViaDoh(
+      'mongodb+srv://user:pass@cluster0.example.mongodb.net/encore_events?retryWrites=true&w=majority',
+      mockFetch as unknown as typeof fetch,
+    )
+
+    expect(resolved).toContain('mongodb://user:pass@shard-00-00.example.mongodb.net:27017,shard-00-01.example.mongodb.net:27017/encore_events?')
+    expect(resolved).toContain('tls=true')
+    expect(resolved).toContain('authSource=admin')
+    expect(resolved).toContain('replicaSet=atlas-xyz')
+    expect(resolved).toContain('retryWrites=true')
   })
 })
