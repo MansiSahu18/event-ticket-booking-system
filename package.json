@@ -1,0 +1,18 @@
+{
+  "name": "event-ticket-booking-system",
+  "private": true,
+  "workspaces": [
+    "apps/web",
+    "packages/api"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev --workspace @ticket-booking/api\" \"npm run dev --workspace @ticket-booking/web\"",
+    "dev:api": "npm run dev --workspace @ticket-booking/api",
+    "dev:web": "npm run dev --workspace @ticket-booking/web",
+    "build": "npm run build --workspace @ticket-booking/api && npm run build --workspace @ticket-booking/web",
+    "test": "npm run test --workspace @ticket-booking/api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
