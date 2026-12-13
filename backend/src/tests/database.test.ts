@@ -53,7 +53,10 @@ describe('DatabaseStore schema, migrations, constraints, and persistence', () =>
     const dbPath = join(dir, 'events.sqlite')
     try {
       const db1 = await DatabaseStore.open(dbPath)
-      await seedDatabase(db1)
+      await seedDatabase(db1, {
+        adminEmail: 'admin@encore.events',
+        adminPassword: 'AdminTestPassword123!',
+      })
       const count1 = db1.queryOne<{ count: number }>('SELECT COUNT(*) AS count FROM events')?.count
       expect(count1).toBeGreaterThanOrEqual(6)
       db1.close()
