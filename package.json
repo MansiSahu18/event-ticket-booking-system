@@ -2,15 +2,19 @@
   "name": "event-ticket-booking-system",
   "private": true,
   "workspaces": [
-    "apps/web",
-    "packages/api"
+    "backend",
+    "frontend"
   ],
   "scripts": {
-    "dev": "concurrently \"npm run dev --workspace @ticket-booking/api\" \"npm run dev --workspace @ticket-booking/web\"",
-    "dev:api": "npm run dev --workspace @ticket-booking/api",
-    "dev:web": "npm run dev --workspace @ticket-booking/web",
-    "build": "npm run build --workspace @ticket-booking/api && npm run build --workspace @ticket-booking/web",
-    "test": "npm run test --workspace @ticket-booking/api"
+    "dev": "concurrently \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\"",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build": "npm --prefix backend run build && npm --prefix frontend run build",
+    "test": "npm --prefix backend test && npm --prefix frontend test",
+    "test:backend": "npm --prefix backend test",
+    "test:frontend": "npm --prefix frontend test",
+    "migrate": "npm --prefix backend run migrate",
+    "seed": "npm --prefix backend run seed"
   },
   "devDependencies": {
     "concurrently": "^9.2.1"
