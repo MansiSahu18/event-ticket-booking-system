@@ -3,8 +3,8 @@ import { fileURLToPath } from 'node:url'
 import dotenv from 'dotenv'
 
 const currentDir = dirname(fileURLToPath(import.meta.url))
-dotenv.config({ path: resolve(currentDir, '../../../.env') })
 dotenv.config({ path: resolve(currentDir, '../../.env') })
+dotenv.config({ path: resolve(currentDir, '../../../.env') })
 
 export interface AppConfig {
   port: number

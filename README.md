@@ -67,9 +67,9 @@ event-ticket-booking-system/
 ├── prompts/                 # AI conversation exports (see prompts/README.md)
 ├── screenshots/             # Genuine screenshots captured from the running app
 ├── test-reports/            # JSON & markdown test execution reports
-├── .env.example
 ├── .gitignore
-└── package.json
+├── package.json
+└── README.md
 ```
 
 ## Database Schema & Relationships
@@ -126,7 +126,7 @@ Defined in [001_initial_schema.sql](./backend/src/db/migrations/001_initial_sche
 Requirements: Node.js 20+ and npm 10+.
 
 1. **Configure environment variables:**
-   Copy `.env.example` to `.env` (and optionally `backend/.env.example` to `backend/.env`) and set:
+   Copy `backend/.env.example` to `backend/.env` and set:
    - `MONGODB_URI` to your MongoDB Atlas or local MongoDB connection string (when set, the backend automatically connects via Mongoose, seeds sample data if empty, and runs atomic MongoDB repositories/transactions).
    - `JWT_SECRET` and `ADMIN_PASSWORD`.
 
