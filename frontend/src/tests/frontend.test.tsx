@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { ApiClient } from '../services/api.js'
+import { ApiClient, ApiError } from '../services/api.js'
 import {
   validateEventForm,
   validateLoginForm,
@@ -11,6 +11,7 @@ import { DiscoveryView } from '../pages/DiscoveryPage.js'
 import { EventDetailsView } from '../pages/EventDetailsPage.js'
 import { MyBookingsView } from '../pages/MyBookingsPage.js'
 import { AdminDashboardView } from '../pages/AdminDashboardPage.js'
+import { ConfirmDialog } from '../components/ConfirmDialog.js'
 import { NavbarView } from '../components/Navbar.js'
 import type { BookingItem, EventItem, PublicUser } from '../types/index.js'
 
@@ -105,30 +106,51 @@ describe('Frontend Validation & API Client (TDD)', () => {
     expect(validateTicketQuantity(3, 10)).toBeNull()
   })
 
-  it('sends auth header and handles API errors in centralized ApiClient', async () => {
-    const mockFetch = vi.fn().mockResolvedValue({
+  it('sends auth header, serializes combined search filters, and throws ApiError on failure', async () => {
+    const mockFetch = vi.fn().mockResolvedValueOnce({
       ok: true,
       status: 200,
-      json: async () => ({ events: [sampleEvent], pagination: { page: 1, limit: 12, total: 1, totalPages: 1 } }),
+      json: async () => ({
+        events: [sampleEvent],
+        pagination: { page: 1, limit: 12, total: 1, totalPages: 1 },
+      }),
     })
 
     const client = new ApiClient(() => 'jwt-token-123', mockFetch as unknown as typeof fetch)
-    const res = await client.searchEvents({ name: 'Midnight', category: 'Concert', minPrice: '50' })
+    const res = await client.searchEvents({
+      name: 'Midnight',
+      venue: 'New York',
+      category: 'Concert',
+      from: '2026-12-01',
+      to: '2027-02-01',
+      minPrice: '50',
+      maxPrice: '150',
+    })
 
     expect(res.events).toHaveLength(1)
-    expect(mockFetch).toHaveBeenCalledWith(
-      expect.stringContaining('/api/events/search?'),
-      expect.objectContaining({
-        headers: expect.objectContaining({
-          Authorization: 'Bearer jwt-token-123',
-        }),
-      }),
-    )
+    const [calledUrl, calledInit] = mockFetch.mock.calls[0] as [string, RequestInit]
+    expect(calledUrl).toContain('/api/events/search?')
+    expect(calledUrl).toContain('name=Midnight')
+    expect(calledUrl).toContain('venue=New+York')
+    expect(calledUrl).toContain('category=Concert')
+    expect(calledUrl).toContain('from=2026-12-01')
+    expect(calledUrl).toContain('to=2027-02-01')
+    expect(calledUrl).toContain('minPrice=50')
+    expect(calledUrl).toContain('maxPrice=150')
+    expect(calledInit.headers).toMatchObject({ Authorization: 'Bearer jwt-token-123' })
+
+    mockFetch.mockResolvedValueOnce({
+      ok: false,
+      status: 409,
+      json: async () => ({ error: 'Duplicate event code.', code: 'CONFLICT' }),
+    })
+
+    await expect(client.bookTickets('evt-1', 2)).rejects.toThrow(ApiError)
   })
 })
 
 describe('Frontend Views & Role-Based Rendering (TDD)', () => {
-  it('renders DiscoveryView with events, search filters, loading, and empty states', () => {
+  it('renders DiscoveryView with events, search filters, loading, empty, and error states', () => {
     const html = renderToStaticMarkup(
       <DiscoveryView
         events={[sampleEvent, soldOutEvent]}
@@ -160,14 +182,69 @@ describe('Frontend Views & Role-Based Rendering (TDD)', () => {
       />,
     )
     expect(loadingHtml).toContain('Loading upcoming events')
+
+    const emptyAndErrorHtml = renderToStaticMarkup(
+      <DiscoveryView
+        events={[]}
+        pagination={{ page: 1, limit: 12, total: 0, totalPages: 1 }}
+        filters={{ name: 'Nonexistent', venue: '', category: 'All', from: '', to: '', minPrice: '', maxPrice: '' }}
+        loading={false}
+        error="Network failure"
+        onFilterChange={() => {}}
+        onResetFilters={() => {}}
+        onPageChange={() => {}}
+        onSelectEvent={() => {}}
+      />,
+    )
+    expect(emptyAndErrorHtml).toContain('Network failure')
+    expect(emptyAndErrorHtml).toContain('No upcoming events match your criteria')
+    expect(emptyAndErrorHtml).toContain('Clear filters')
   })
 
-  it('renders EventDetailsView with booking summary, sold-out, past-event, and auth restrictions', () => {
+  it('renders EventDetailsView with booking summary, confirmation, sold-out, past-event, and auth restrictions', () => {
     const html = renderToStaticMarkup(
       <EventDetailsView
         event={sampleEvent}
         user={normalUser}
         quantity={3}
+        loading={false}
+        submitting={false}
+        error=""
+        confirmedBooking={{
+          id: 'b-1',
+          userId: 'u-1',
+          eventId: 'evt-1',
+          tickets: 3,
+          totalPrice: 267,
+          status: 'CONFIRMED',
+          bookedAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          event: {
+            id: sampleEvent.id,
+            eventCode: sampleEvent.eventCode,
+            name: sampleEvent.name,
+            description: sampleEvent.description,
+            venue: sampleEvent.venue,
+            category: sampleEvent.category,
+            dateTime: sampleEvent.dateTime,
+            ticketPrice: sampleEvent.ticketPrice,
+          },
+        }}
+        onQuantityChange={() => {}}
+        onBook={() => {}}
+        onNavigate={() => {}}
+      />,
+    )
+    expect(html).toContain('Midnight in Bloom')
+    expect(html).toContain('$267.00')
+    expect(html).toContain('Book Now')
+    expect(html).toContain('Booking Confirmed')
+
+    const unauthHtml = renderToStaticMarkup(
+      <EventDetailsView
+        event={sampleEvent}
+        user={null}
+        quantity={1}
         loading={false}
         submitting={false}
         error=""
@@ -177,9 +254,7 @@ describe('Frontend Views & Role-Based Rendering (TDD)', () => {
         onNavigate={() => {}}
       />,
     )
-    expect(html).toContain('Midnight in Bloom')
-    expect(html).toContain('$267.00')
-    expect(html).toContain('Book Now')
+    expect(unauthHtml).toContain('Sign in required to book')
 
     const soldOutHtml = renderToStaticMarkup(
       <EventDetailsView
@@ -214,7 +289,7 @@ describe('Frontend Views & Role-Based Rendering (TDD)', () => {
     expect(pastHtml).toContain('Event Already Started')
   })
 
-  it('renders MyBookingsView with Cancel button only for upcoming confirmed bookings', () => {
+  it('renders MyBookingsView, empty/error states, and cancellation ConfirmDialog', () => {
     const bookings: BookingItem[] = [
       {
         id: 'b-confirmed',
@@ -272,11 +347,37 @@ describe('Frontend Views & Role-Based Rendering (TDD)', () => {
     expect(html).toContain('Cancelled Show')
     expect(html).toContain('CONFIRMED')
     expect(html).toContain('CANCELLED')
-    // Only 1 Cancel Booking button for the 1 confirmed upcoming booking
     expect(html.match(/Cancel Booking/g)?.length).toBe(1)
+
+    const emptyHtml = renderToStaticMarkup(
+      <MyBookingsView
+        bookings={[]}
+        loading={false}
+        error="Failed to fetch"
+        cancellingId={null}
+        onRequestCancel={() => {}}
+        onExplore={() => {}}
+      />,
+    )
+    expect(emptyHtml).toContain('No bookings yet')
+    expect(emptyHtml).toContain('Failed to fetch')
+
+    const confirmHtml = renderToStaticMarkup(
+      <ConfirmDialog
+        open={true}
+        title="Cancel this booking?"
+        description="Confirm ticket cancellation"
+        confirmLabel="Yes, cancel booking"
+        danger
+        onConfirm={() => {}}
+        onCancel={() => {}}
+      />,
+    )
+    expect(confirmHtml).toContain('Cancel this booking?')
+    expect(confirmHtml).toContain('Yes, cancel booking')
   })
 
-  it('hides Admin link from normal users and renders AdminDashboardView only for admins', () => {
+  it('hides Admin link from normal users and renders AdminDashboardView states', () => {
     const userNav = renderToStaticMarkup(
       <NavbarView currentPath="/" user={normalUser} onNavigate={() => {}} onLogout={() => {}} />,
     )
@@ -311,5 +412,19 @@ describe('Frontend Views & Role-Based Rendering (TDD)', () => {
     expect(adminHtml).toContain('Total Events')
     expect(adminHtml).toContain('Add Event')
     expect(adminHtml).toContain('Add Seats')
+
+    const adminLoadingHtml = renderToStaticMarkup(
+      <AdminDashboardView
+        overview={null}
+        loading={true}
+        error="Permission denied"
+        onCreateClick={() => {}}
+        onEditClick={() => {}}
+        onDeleteClick={() => {}}
+        onAddSeatsClick={() => {}}
+      />,
+    )
+    expect(adminLoadingHtml).toContain('Loading dashboard metrics')
+    expect(adminLoadingHtml).toContain('Permission denied')
   })
 })
