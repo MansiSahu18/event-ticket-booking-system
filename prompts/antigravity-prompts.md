@@ -1,10 +1,32 @@
-# Antigravity User Prompts (Start to End)
+# Complete Project Prompts (Start to End)
 
-Verbatim chronological user prompts from this session (credentials and local paths redacted). For the complete unedited conversation including AI responses and tool outputs, see [antigravity-session.jsonl](./antigravity-session.jsonl).
+Chronological list of all user prompts used across **GitHub Copilot (VS Code)** and **Antigravity** to build this project from start to end (credentials and local paths redacted). For the complete unedited Antigravity conversation including AI responses and tool outputs, see [antigravity-session.jsonl](./antigravity-session.jsonl).
 
-## Prompt 1 (2026-12-13T06:15:49Z)
+## Session 1: GitHub Copilot (VS Code) — Initial Scaffold (`17f5b81`)
 
-`	ext
+### Copilot Prompt 1
+
+```text
+list out all the requirements for building this project (with the Event Ticket Booking System assessment PDF attached)
+```
+
+### Copilot Prompt 2
+
+```text
+make folder structure and start building this project
+```
+
+### Copilot Prompt 3
+
+```text
+commit this and after that push it in github
+```
+
+## Session 2: Antigravity — Full-Stack Architecture, TDD, MERN & Deliverables
+
+### Antigravity Prompt 1 (2026-12-13T06:15:49Z)
+
+```text
 check this project do the required things        MASTER PROMPT: INCUBYTE EVENT TICKET BOOKING SYSTEM
 Act as a Senior Full-Stack Software Engineer, Software Architect, Backend Engineer, Frontend Engineer, Database Designer, and QA Automation Engineer.
 Your task is to design, develop, test, and document a complete, production-quality Event Ticket Booking System strictly according to the Incubyte TDD Kata assessment requirements.
@@ -673,112 +695,124 @@ After completing each phase:
 Summarize what was implemented.
 List files created or modified.
 Report tests executed and their actual results
-`
+```
 
-## Prompt 2 (2026-12-13T06:35:43Z)
+### Antigravity Prompt 2 (2026-12-13T06:35:43Z)
 
-`	ext
+```text
 do it as per the requirement and implement all those very soon
-`
+```
 
-## Prompt 3 (2026-12-13T06:36:51Z)
+### Antigravity Prompt 3 (2026-12-13T06:36:51Z)
 
-`	ext
+```text
 folow the mern tech stack and do as it is required
-`
+```
 
-## Prompt 4 (2026-12-13T06:38:45Z)
+### Antigravity Prompt 4 (2026-12-13T06:38:45Z)
 
-`	ext
+```text
 do it what is required and tell me
-`
+```
 
-## Prompt 5 (2026-12-13T06:53:14Z)
+### Antigravity Prompt 5 (2026-12-13T06:53:14Z)
 
-`	ext
+```text
 make a commit first then do what is required
-`
+```
 
-## Prompt 6 (2026-12-13T06:56:45Z)
+### Antigravity Prompt 6 (2026-12-13T06:56:45Z)
 
-`	ext
+```text
 i will conect the link but do the required stuf
-`
+```
 
-## Prompt 7 (2026-12-13T07:05:10Z)
+### Antigravity Prompt 7 (2026-12-13T07:05:10Z)
 
-`	ext
+```text
 i did updated the url and now you do it what is required
-`
+```
 
-## Prompt 8 (2026-12-13T07:11:29Z)
+### Antigravity Prompt 8 (2026-12-13T07:11:29Z)
 
-`	ext
+```text
 is it the actual gmail password of google or just any password
-`
+```
 
-## Prompt 9 (2026-12-13T07:12:03Z)
+### Antigravity Prompt 9 (2026-12-13T07:12:03Z)
 
-`	ext
+```text
 [REDACTED_ADMIN_PASSWORD] update it do the required like download and then implement
-`
+```
 
-## Prompt 10 (2026-12-13T07:17:34Z)
+### Antigravity Prompt 10 (2026-12-13T07:17:34Z)
 
-`	ext
+```text
 delete the file and folder whish is not needed
-`
+```
 
-## Prompt 11 (2026-12-13T07:44:22Z)
+### Antigravity Prompt 11 (2026-12-13T07:44:22Z)
 
-`	ext
+```text
 why certain file and folder are there iutside the frontend and backend
-`
+```
 
-## Prompt 12 (2026-12-13T07:47:22Z)
+### Antigravity Prompt 12 (2026-12-13T07:47:22Z)
 
-`	ext
+```text
 hwo to run first frontend and then backend or anything else also
-`
+```
 
-## Prompt 13 (2026-12-13T07:49:33Z)
+### Antigravity Prompt 13 (2026-12-13T07:49:33Z)
 
-`	ext
+```text
 put every required file and folder inside these two files and folders
-`
+```
 
-## Prompt 14 (2026-12-13T07:52:24Z)
+### Antigravity Prompt 14 (2026-12-13T07:52:24Z)
 
-`	ext
+```text
 what is this error   {"level":"error","message":"Failed to start server","error":"querySrv ECONNREFUSED _mongodb._tcp.[REDACTED_CLUSTER].mongodb.net","timestamp":"2026-12-13T07:52:07.424Z"}
-`
+```
 
-## Prompt 15 (2026-12-13T07:57:04Z)
+### Antigravity Prompt 15 (2026-12-13T07:57:04Z)
 
-`	ext
+```text
 fix it and run
-`
+```
 
-## Prompt 16 (2026-12-13T08:00:46Z)
+### Antigravity Prompt 16 (2026-12-13T08:00:46Z)
 
-`	ext
+```text
 all are set and correct
-`
+```
 
-## Prompt 17 (2026-12-13T10:20:03Z)
+### Antigravity Prompt 17 (2026-12-13T10:20:03Z)
 
-`	ext
+```text
 fix this        ----      {"level":"error","message":"Failed to start server","error":"fetch failed","timestamp":"2026-12-13T10:19:50.262Z"}
-`
+```
 
-## Prompt 18 (2026-12-13T10:31:47Z)
+### Antigravity Prompt 18 (2026-12-13T10:31:47Z)
 
-`	ext
+```text
 add prompts to a file and also take screenshots of each page and put it in the read me
-`
+```
 
-## Prompt 19 (2026-12-13T10:34:34Z)
+### Antigravity Prompt 19 (2026-12-13T10:34:34Z)
 
-`	ext
+```text
 all the prompts to mak ethis project from starting to end
-`
+```
+
+### Antigravity Prompt 20 (2026-12-13T10:40:35Z)
+
+```text
+The project-related prompts you sent in this conversation were:
+
+“list out all the requirements for building this project” — with the Event Ticket Booking System assessment PDF attached.
+“make folder structure and start building this project”
+“commit this and after that push it in github”
+
+these are the prompts i have used to build this project initiallly using github copilot, add these in the beginning of the prompt file along with the all the prompts of antigravity
+```
